@@ -221,6 +221,9 @@ def test_s3_without_boto3_is_a_clear_error(monkeypatch):
 def test_rsync_destination_with_fake_ssh_and_rsync(bin_dir, tmp_path):
     remote = tmp_path / "remote"
     remote.mkdir()
+    if sys.platform == "darwin":
+        # The fake Linux host receives GNU stat arguments.
+        make_script(bin_dir, "stat", 'test "$1 $2 $3" = "-c %s --" && /usr/bin/stat -f %z "$4"\n')
     # fake ssh: strips options + host, runs the command locally; fake rsync: copies into the "remote" dir
     make_script(
         bin_dir,
